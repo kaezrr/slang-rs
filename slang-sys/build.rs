@@ -40,7 +40,7 @@ fn main() {
 		.header(format!("{include_dir}/slang.h").as_str())
 		.clang_arg("-v")
 		.clang_arg("-xc++")
-		.clang_arg("-std=c++17")
+		.clang_arg("-std=c++23")
 		.allowlist_function("spReflection.*")
 		.allowlist_function("spComputeStringHash")
 		.allowlist_function("slang_.*")

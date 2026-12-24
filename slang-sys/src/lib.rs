@@ -6,7 +6,7 @@ include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 
 use std::ffi::{c_char, c_int, c_void};
 
-// Based on Slang version 2024.14.5
+// Based on the Slang 2026.21 headers
 
 #[repr(C)]
 pub struct ICastableVtable {
@@ -55,6 +55,10 @@ pub struct IGlobalSessionVtable {
 	pub setSPIRVCoreGrammar: unsafe extern "C" fn(*mut c_void, jsonPath: *const c_char) -> SlangResult,
 	pub parseCommandLineArguments: unsafe extern "C" fn(*mut c_void, argc: c_int, argv: *const *const c_char, outSessionDesc: *mut slang_SessionDesc, outAuxAllocation: *mut *mut ISlangUnknown) -> SlangResult,
 	pub getSessionDescDigest: unsafe extern "C" fn(*mut c_void, sessionDesc: *const slang_SessionDesc, outBlob: *mut *mut ISlangBlob) -> SlangResult,
+	pub compileBuiltinModule: unsafe extern "C" fn(*mut c_void, module: slang_BuiltinModuleName, flags: slang_CompileCoreModuleFlags) -> SlangResult,
+	pub loadBuiltinModule: unsafe extern "C" fn(*mut c_void, module: slang_BuiltinModuleName, moduleData: *const c_void, sizeInBytes: usize) -> SlangResult,
+	pub saveBuiltinModule: unsafe extern "C" fn(*mut c_void, module: slang_BuiltinModuleName, archiveType: SlangArchiveType, outBlob: *mut *mut ISlangBlob) -> SlangResult,
+	pub getDownstreamCompilerPath: unsafe extern "C" fn(*mut c_void, passThrough: SlangPassThrough, outPath: *mut *mut ISlangBlob) -> SlangResult,
 }
 
 #[repr(C)]
@@ -79,6 +83,9 @@ pub struct ISessionVtable {
 	pub getLoadedModule: unsafe extern "C" fn(*mut c_void, index: SlangInt) -> *mut slang_IModule,
 	pub isBinaryModuleUpToDate: unsafe extern "C" fn(*mut c_void, modulePath: *const c_char, binaryModuleBlob: *mut ISlangBlob) -> bool,
 	pub loadModuleFromSourceString: unsafe extern "C" fn(*mut c_void, moduleName: *const c_char, path: *const c_char, string: *const c_char, outDiagnostics: *mut *mut ISlangBlob) -> *mut slang_IModule,
+	pub getDynamicObjectRTTIBytes: unsafe extern "C" fn(*mut c_void, type_: *mut slang_TypeReflection, interfaceType: *mut slang_TypeReflection, outRTTIDataBuffer: *mut u32, bufferSizeInBytes: u32) -> SlangResult,
+	pub loadModuleInfoFromIRBlob: unsafe extern "C" fn(*mut c_void, source: *mut ISlangBlob, outModuleVersion: *mut SlangInt, outModuleCompilerVersion: *mut *const c_char, outModuleName: *mut *const c_char) -> SlangResult,
+	pub getDeclSourceLocation: unsafe extern "C" fn(*mut c_void, decl: *mut slang_DeclReflection, outLocation: *mut slang_SourceLocation) -> SlangResult,
 }
 
 #[repr(C)]
@@ -86,6 +93,7 @@ pub struct IMetadataVtable {
 	pub _base: ICastableVtable,
 
 	pub isParameterLocationUsed: unsafe extern "C" fn(*mut c_void, category: SlangParameterCategory, spaceIndex: SlangUInt, registerIndex: SlangUInt, outUsed: *mut bool) -> SlangResult,
+	pub getDebugBuildIdentifier: unsafe extern "C" fn(*mut c_void) -> *const c_char,
 }
 
 #[repr(C)]
@@ -102,7 +110,7 @@ pub struct IComponentTypeVtable {
 	pub link: unsafe extern "C" fn(*mut c_void, outLinkedComponentType: *mut *mut slang_IComponentType, outDiagnostics: *mut *mut ISlangBlob) -> SlangResult,
 	pub getEntryPointHostCallable: unsafe extern "C" fn(*mut c_void, entryPointIndex: c_int, targetIndex: c_int, outSharedLibrary: *mut *mut ISlangSharedLibrary, outDiagnostics: *mut *mut ISlangBlob) -> SlangResult,
 	pub renameEntryPoint: unsafe extern "C" fn(*mut c_void, newName: *const c_char, outEntryPoint: *mut *mut slang_IComponentType) -> SlangResult,
-	pub linkWithOptions: unsafe extern "C" fn(*mut c_void, outLinkedComponentType: *mut *mut slang_IComponentType, compilerOptionEntryCount: u32, compilerOptionEntries: *mut slang_CompilerOptionEntry, outDiagnostics: *mut *mut ISlangBlob) -> SlangResult,
+	pub linkWithOptions: unsafe extern "C" fn(*mut c_void, outLinkedComponentType: *mut *mut slang_IComponentType, compilerOptionEntryCount: u32, compilerOptionEntries: *const slang_CompilerOptionEntry, outDiagnostics: *mut *mut ISlangBlob) -> SlangResult,
 	pub getTargetCode: unsafe extern "C" fn(*mut c_void, targetIndex: SlangInt, outCode: *mut *mut ISlangBlob, outDiagnostics: *mut *mut ISlangBlob) -> SlangResult,
 	pub getTargetMetadata: unsafe extern "C" fn(*mut c_void, targetIndex: SlangInt, outMetadata: *mut *mut slang_IMetadata, outDiagnostics: *mut *mut ISlangBlob) -> SlangResult,
 	pub getEntryPointMetadata: unsafe extern "C" fn(*mut c_void, entryPointIndex: SlangInt, targetIndex: SlangInt, outMetadata: *mut *mut slang_IMetadata, outDiagnostics: *mut *mut ISlangBlob) -> SlangResult,

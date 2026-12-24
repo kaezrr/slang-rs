@@ -7,8 +7,6 @@
 
 Supports both the modern compilation and reflection API.
 
-Currently mostly reflects the needs of our own [engine](https://github.com/FloatyMonkey/engine) but contributions are more than welcome.
-
 ## Example
 
 ```rust
@@ -61,6 +59,6 @@ To specify the `include` and `lib` directories separately, set the `SLANG_INCLUD
 
 ## Credits
 
-Maintained by Lauro Oyen ([@laurooyen](https://github.com/laurooyen)).
+Original Creator: Lauro Oyen ([@laurooyen](https://github.com/laurooyen)).
 
 Licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
